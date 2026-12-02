@@ -130,7 +130,7 @@ def _patch_content_sanitizer():
 
 		_original_sanitize_content = BaseDocument._sanitize_content
 
-		def _patched_sanitize_content(self):
+		def _patched_sanitize_content(self, *args, **kwargs):
 			bpmn_fields = []
 			for field in getattr(self.meta, "fields", []) or []:
 				if getattr(field, "fieldtype", None) == "BPMN":
@@ -138,7 +138,7 @@ def _patch_content_sanitizer():
 					field.ignore_xss_filter = 1
 
 			try:
-				return _original_sanitize_content(self)
+				return _original_sanitize_content(self, *args, **kwargs)
 			finally:
 				for field, original_value in bpmn_fields:
 					field.ignore_xss_filter = original_value
